@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>Chat - Bulldogo.cz</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js';
+        
+        // Firebase konfigurace
+        const firebaseConfig = {
+            apiKey: "AIzaSyA1FEmsY458LLKQLGcUaOVXsYr3Ii55QeQ",
+            authDomain: "inzerio-inzerce.firebaseapp.com",
+            projectId: "inzerio-inzerce",
+            storageBucket: "inzerio-inzerce.firebasestorage.app",
+            messagingSenderId: "262039290071",
+            appId: "1:262039290071:web:30af0eb1c65cd75e307092",
+            measurementId: "G-7VD0ZE08M3"
+        };
+        
+        // Inicializace Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const analytics = getAnalytics(app);
+        
+        // Export pro globální použití
+        window.firebaseApp = app;
+        window.firebaseAuth = auth;
+        window.firebaseDb = db;
+    </script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <!-- Logo Section -->
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">B</div>
+                <span class="logo-text">
+                    <span class="logo-bull">ULL</span>
+                    <span class="logo-dogo">DOGO</span>
+                </span>
+            </div>
+            <div class="header-buttons">
+            </div>
+        </div>
+
+        <!-- Navigation Section -->
+        <div class="navigation-section">
+            <h3 class="nav-section-title">NAVIGACE</h3>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        <i class="fas fa-home nav-icon"></i>
+                        <span class="nav-text">Domů</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="services.html" class="nav-link">
+                        <i class="fas fa-list-alt nav-icon"></i>
+                        <span class="nav-text">Služby</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="my-ads.html" class="nav-link">
+                        <i class="fas fa-user nav-icon"></i>
+                        <span class="nav-text">Mé inzeráty</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="index.html#about" class="nav-link">
+                        <i class="fas fa-info-circle nav-icon"></i>
+                        <span class="nav-text">O nás</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="index.html#contact" class="nav-link">
+                        <i class="fas fa-envelope nav-icon"></i>
+                        <span class="nav-text">Kontakt</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="chat.html" class="nav-link active">
+                        <i class="fas fa-comment-alt nav-icon"></i>
+                        <span class="nav-text">Chat</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="top-ads.html" class="nav-link">
+                        <i class="fas fa-fire nav-icon"></i>
+                        <span class="nav-text">Topování</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="packages.html" class="nav-link">
+                        <i class="fas fa-box nav-icon"></i>
+                        <span class="nav-text">Balíčky</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Auth Buttons Section (shown when not logged in) -->
+        <div class="auth-section" id="authSection">
+            <button class="btn-login" onclick="showAuthModal('login')">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Přihlášení</span>
+            </button>
+            <button class="btn-register" onclick="showAuthModal('register')">
+                <i class="fas fa-user-plus"></i>
+                <span>Registrace</span>
+            </button>
+        </div>
+
+        <!-- User Profile Section (shown when logged in) -->
+        <div class="user-profile-section" id="userProfileSection" style="display: none;">
+            <button class="btn-profile" onclick="window.location.href='profile.html'">
+                <i class="fas fa-user-circle"></i>
+                <span>Profil</span>
+            </button>
+            <button class="btn-logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Odhlásit se</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Toggle Button (for collapsed state) -->
+    <button class="sidebar-toggle-btn" onclick="toggleSidebar()" style="display: none;">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Instagram-like Chat Interface -->
+        <div class="instagram-chat-container">
+            <!-- Chat Sidebar -->
+            <div class="chat-sidebar" id="chatSidebar">
+                <div class="chat-header">
+                    <h2><i class="fas fa-comments"></i> Zprávy</h2>
+                    <button class="btn-new-message" onclick="startNewMessage()">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                
+                <div class="chat-search">
+                    <input type="text" placeholder="Hledat konverzace..." id="chatSearch">
+                    <i class="fas fa-search"></i>
+                </div>
+                
+                <div class="conversations-list" id="conversationsList">
+                    <!-- Konverzace se načtou dynamicky -->
+                </div>
+            </div>
+
+            <!-- Chat Main Area -->
+            <div class="chat-main" id="chatMain">
+                <!-- Welcome Screen -->
+                <div class="chat-welcome" id="chatWelcome">
+                    <div class="welcome-content">
+                        <i class="fas fa-comments"></i>
+                        <h3>Vítejte v chatu</h3>
+                        <p>Začněte konverzaci kontaktováním inzerentů na stránce služeb</p>
+                        <a href="services.html" class="btn-cta-primary">
+                            <i class="fas fa-search"></i>
+                            Vyhledat inzerát
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Active Chat -->
+                <div class="chat-active" id="chatActive" style="display: none;">
+                    <!-- Chat Header -->
+                    <div class="chat-header-active">
+                        <button class="back-btn" onclick="closeActiveChat()">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <div class="chat-user-info" onclick="showUserProfile()">
+                            <div class="user-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="user-details">
+                                <h4 id="activeChatUserName">Uživatel</h4>
+                                <p id="activeChatUserStatus">Online</p>
+                            </div>
+                        </div>
+                        <div class="chat-actions">
+                            <button class="action-btn" onclick="showUserProfile()">
+                                <i class="fas fa-user"></i>
+                            </button>
+                            <button class="action-btn">
+                                <i class="fas fa-phone"></i>
+                            </button>
+                            <button class="action-btn">
+                                <i class="fas fa-video"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pinned Ad -->
+                    <div class="pinned-ad" id="pinnedAd" style="display: none;">
+                        <!-- Pinned inzerát se načte dynamicky -->
+                    </div>
+
+                    <!-- Messages Container -->
+                    <div class="messages-container" id="messagesContainer">
+                        <!-- Zprávy se načtou dynamicky -->
+                    </div>
+
+                    <!-- Message Input -->
+                    <div class="message-input-container">
+                        <div class="message-input-wrapper">
+                            <button class="attachment-btn">
+                                <i class="fas fa-paperclip"></i>
+                            </button>
+                            <input type="text" id="messageInput" placeholder="Napište zprávu..." class="message-input">
+                            <button class="send-btn" id="sendButton">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div id="userProfileModal" class="modal">
+        <div class="modal-content profile-modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Profil uživatele</h2>
+                <span class="close" onclick="closeUserProfile()">&times;</span>
+            </div>
+            <div class="profile-content">
+                <div class="profile-header">
+                    <div class="profile-avatar-large" id="profileAvatarLarge">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h3 id="profileUserName">Jméno uživatele</h3>
+                        <p id="profileUserEmail">email@example.com</p>
+                        <p id="profileUserStatus">Online</p>
+                    </div>
+                </div>
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="profileAdsCount">0</span>
+                        <span class="stat-label">Inzerátů</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="profileRating">5.0</span>
+                        <span class="stat-label">Hodnocení</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="profileJoined">2024</span>
+                        <span class="stat-label">Registrován</span>
+                    </div>
+                </div>
+                <div class="profile-section">
+                    <h4>O uživateli</h4>
+                    <p id="profileUserBio">Žádné informace o uživateli.</p>
+                </div>
+                <div class="profile-section">
+                    <h4><i class="fas fa-thumbtack"></i> Původní inzerát</h4>
+                    <div class="pinned-ad" id="pinnedAdProfile">
+                        <!-- Pinned inzerát se načte dynamicky -->
+                    </div>
+                </div>
+                <div class="profile-section">
+                    <h4>Další inzeráty uživatele</h4>
+                    <div class="user-ads-list" id="userAdsList">
+                        <!-- Inzeráty se načtou dynamicky -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="auth.js"></script>
+    <script src="chat.js"></script>
+    <script src="click-spark.js"></script>
+</body>
+</html>

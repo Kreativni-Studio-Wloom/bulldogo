@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - Bulldogo.cz</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA1FEmsY458LLKQLGcUaOVXsYr3Ii55QeQ",
+            authDomain: "inzerio-inzerce.firebaseapp.com",
+            projectId: "inzerio-inzerce",
+            storageBucket: "inzerio-inzerce.firebasestorage.app",
+            messagingSenderId: "262039290071",
+            appId: "1:262039290071:web:30af0eb1c65cd75e307092",
+            measurementId: "G-7VD0ZE08M3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        window.firebaseApp = app;
+        window.firebaseAuth = auth;
+        window.firebaseDb = db;
+    </script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <!-- Logo Section -->
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">B</div>
+                <span class="logo-text">
+                    <span class="logo-bull">ULL</span>
+                    <span class="logo-dogo">DOGO</span>
+                </span>
+            </div>
+            <div class="header-buttons">
+            </div>
+        </div>
+
+        <!-- Navigation Section -->
+        <div class="navigation-section">
+            <h3 class="nav-section-title">NAVIGACE</h3>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        <i class="fas fa-home nav-icon"></i>
+                        <span class="nav-text">Domů</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="services.html" class="nav-link">
+                        <i class="fas fa-list-alt nav-icon"></i>
+                        <span class="nav-text">Služby</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="my-ads.html" class="nav-link">
+                        <i class="fas fa-user nav-icon"></i>
+                        <span class="nav-text">Mé inzeráty</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="index.html#about" class="nav-link">
+                        <i class="fas fa-info-circle nav-icon"></i>
+                        <span class="nav-text">O nás</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="index.html#contact" class="nav-link">
+                        <i class="fas fa-envelope nav-icon"></i>
+                        <span class="nav-text">Kontakt</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="chat.html" class="nav-link">
+                        <i class="fas fa-comment-alt nav-icon"></i>
+                        <span class="nav-text">Chat</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="top-ads.html" class="nav-link">
+                        <i class="fas fa-fire nav-icon"></i>
+                        <span class="nav-text">Topování</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="packages.html" class="nav-link">
+                        <i class="fas fa-box nav-icon"></i>
+                        <span class="nav-text">Balíčky</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Auth Buttons Section (shown when not logged in) -->
+        <div class="auth-section" id="authSection">
+            <button class="btn-login" onclick="showAuthModal('login')">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Přihlášení</span>
+            </button>
+            <button class="btn-register" onclick="showAuthModal('register')">
+                <i class="fas fa-user-plus"></i>
+                <span>Registrace</span>
+            </button>
+        </div>
+
+        <!-- User Profile Section (shown when logged in) -->
+        <div class="user-profile-section" id="userProfileSection" style="display: none;">
+            <button class="btn-profile" onclick="window.location.href='profile.html'">
+                <i class="fas fa-user-circle"></i>
+                <span>Profil</span>
+            </button>
+            <button class="btn-logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Odhlásit se</span>
+            </button>
+        </div>
+
+    </nav>
+
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Toggle Button (when collapsed) -->
+    <button class="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-content">
+        <!-- Profile Hero Section -->
+        <section class="services-hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        <i class="fas fa-user"></i>
+                        <span id="profileUserName">Načítání...</span>
+                    </h1>
+                    <p class="hero-subtitle">Váš osobní profil a statistiky</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Cards -->
+        <section class="profile-stats-section">
+            <div class="container">
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-ad"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">-</div>
+                            <div class="stat-label">Aktivní inzeráty</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">-</div>
+                            <div class="stat-label">Hodnocení</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">-</div>
+                            <div class="stat-label">Zobrazení</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">-</div>
+                            <div class="stat-label">Roky zkušeností</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-btn active">Přehled</button>
+            <button class="tab-btn" onclick="window.location.href='profile-services.html'">Moje služby</button>
+            <button class="tab-btn" onclick="window.location.href='profile-ratings.html'">Hodnocení</button>
+            <button class="tab-btn" onclick="window.location.href='profile-settings.html'">Nastavení</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="profile-content">
+            <div class="content-left">
+                <!-- Performance Statistics -->
+                <div class="content-section">
+                    <h3 class="section-title">Statistiky výkonu</h3>
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-line"></i>
+                        <p>Graf výkonu za posledních 30 dní</p>
+                    </div>
+                </div>
+
+                <!-- Recent Activities -->
+                <div class="content-section">
+                    <h3 class="section-title">Nedávné aktivity</h3>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-spinner fa-spin"></i>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-title">Načítání aktivit...</div>
+                                <div class="activity-description">Prosím čekejte</div>
+                                <div class="activity-time">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews Section -->
+                <div class="content-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-star"></i> Všechny recenze
+                    </h3>
+                    <div id="allReviewsContainer" class="reviews-container">
+                        <div class="loading-reviews">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Načítám recenze...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-right">
+                <!-- Achievements -->
+                <div class="content-section">
+                    <h3 class="section-title">Úspěchy</h3>
+                    <div class="achievement-list">
+                        <div class="achievement-item">
+                            <div class="achievement-icon">
+                                <i class="fas fa-medal"></i>
+                            </div>
+                            <div class="achievement-text">První inzerát</div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <div class="achievement-text">10 spokojených zákazníků</div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">
+                                <i class="fas fa-crown"></i>
+                            </div>
+                            <div class="achievement-text">Top hodnocení</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="content-section">
+                    <h3 class="section-title">Rychlé akce</h3>
+                    <div class="quick-actions">
+                        <button class="quick-action-btn">
+                            <i class="fas fa-plus"></i>
+                            <span>Nový inzerát</span>
+                        </button>
+                        <button class="quick-action-btn">
+                            <i class="fas fa-pencil-alt"></i>
+                            <span>Upravit profil</span>
+                        </button>
+                        <button class="quick-action-btn">
+                            <i class="fas fa-share"></i>
+                            <span>Sdílet profil</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="auth.js"></script>
+    <script src="cities.js"></script>
+    <script src="click-spark.js"></script>
+    
+    <style>
+        /* Reviews styles for profile page */
+        .reviews-container {
+            margin-top: 20px;
+        }
+        
+        .loading-reviews {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .loading-reviews i {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .no-reviews {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .no-reviews i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+        
+        .no-reviews h4 {
+            margin: 10px 0;
+            color: #333;
+        }
+        
+        .reviews-summary {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-stats {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+        
+        .summary-stats .stat-item {
+            text-align: center;
+        }
+        
+        .summary-stats .stat-number {
+            display: block;
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .summary-stats .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .reviews-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .review-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .review-stars {
+            color: #ffc107;
+            font-size: 18px;
+        }
+        
+        .review-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+        
+        .review-type {
+            background: #007bff;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .review-date {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .review-content {
+            margin-top: 10px;
+        }
+        
+        .review-author {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .review-author i {
+            color: #007bff;
+        }
+        
+        .review-text {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .review-text p {
+            margin: 0;
+            line-height: 1.5;
+            color: #333;
+        }
+        
+        .error-message {
+            text-align: center;
+            padding: 20px;
+            color: #dc3545;
+        }
+        
+        .error-message i {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .summary-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .review-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .review-meta {
+                align-items: flex-start;
+            }
+        }
+    </style>
+    <script>
+        // Initialize auth state for profile page
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 Profile page loaded');
+            // Immediately show empty state
+            showEmptyProfile();
+            loadUserProfile();
+        });
+
+        // Show empty profile state
+        function showEmptyProfile() {
+            console.log('🔄 Showing empty profile state');
+            
+            // Update profile header with empty values
+            const profileName = document.querySelector('.profile-name');
+            if (profileName) {
+                profileName.textContent = 'Uživatel';
+                console.log('📝 Updated name to: Uživatel');
+            }
+
+            const profileRole = document.querySelector('.profile-role');
+            if (profileRole) {
+                profileRole.textContent = 'Poskytovatel služeb';
+                console.log('📝 Updated role to: Poskytovatel služeb');
+            }
+
+            const profileLocation = document.querySelector('.profile-location span');
+            if (profileLocation) {
+                profileLocation.textContent = 'Lokace není uvedena';
+                console.log('📝 Updated location to: Lokace není uvedena');
+            }
+
+            // Update statistics with empty values
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach((stat, index) => {
+                stat.textContent = '-';
+                console.log(`📝 Updated stat ${index + 1} to: -`);
+            });
+
+            console.log('✅ Empty profile state shown');
+        }
+
+        // Test function to verify JavaScript is working
+        function testProfile() {
+            console.log('🧪 Test function called');
+            alert('JavaScript funguje!');
+        }
+
+        // Load user profile data
+        async function loadUserProfile() {
+            console.log('🔧 Loading user profile...');
+            try {
+                // Wait for Firebase to be available
+                const checkFirebase = setInterval(() => {
+                    console.log('🔍 Checking Firebase:', {
+                        firebaseAuth: !!window.firebaseAuth,
+                        firebaseDb: !!window.firebaseDb
+                    });
+                    if (window.firebaseAuth && window.firebaseDb) {
+                        console.log('✅ Firebase available, loading data');
+                        clearInterval(checkFirebase);
+                        loadUserData();
+                        
+                        // Listen for auth state changes
+                        window.firebaseAuth.onAuthStateChanged((user) => {
+                            console.log('👤 Auth state changed on profile page:', user ? user.email : 'Not logged in');
+                            if (user) {
+                                loadUserData();
+                            } else {
+                                showEmptyProfile();
+                            }
+                        });
+                    }
+                }, 100);
+            } catch (error) {
+                console.error('❌ Chyba při načítání profilu:', error);
+            }
+        }
+
+        // Load actual user data
+        async function loadUserData() {
+            console.log('💾 Loading user data...');
+            try {
+                const currentUser = window.firebaseAuth.currentUser;
+                if (!currentUser) {
+                    console.log('⚠️ Uživatel není přihlášen - zobrazuji prázdné údaje');
+                    showEmptyProfile();
+                    return;
+                }
+
+                console.log('👤 Načítám data pro uživatele:', currentUser.uid);
+
+                // Load user profile from Firestore
+                const { getDoc, doc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                const profileRef = doc(window.firebaseDb, 'users', currentUser.uid, 'profile', 'profile');
+                const profileSnap = await getDoc(profileRef);
+                
+                let userProfile = null;
+                if (profileSnap.exists()) {
+                    userProfile = profileSnap.data();
+                }
+
+                // Load user ads to get statistics
+                const { getDocs, collection } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                const adsRef = collection(window.firebaseDb, 'users', currentUser.uid, 'inzeraty');
+                const adsSnapshot = await getDocs(adsRef);
+                
+                const userAds = [];
+                adsSnapshot.forEach((doc) => {
+                    userAds.push({ id: doc.id, ...doc.data() });
+                });
+
+                // Update profile display
+                updateProfileDisplay(currentUser, userProfile);
+                
+                // Update statistics
+                console.log('📊 Calling updateStatistics with:', { userAds: userAds.length, userProfile });
+                updateStatistics(userAds, userProfile);
+                
+                // Update recent activities
+                updateRecentActivities(userAds);
+                
+                // Load all reviews
+                loadAllUserReviews(currentUser.uid);
+
+            } catch (error) {
+                console.error('Chyba při načítání dat uživatele:', error);
+            }
+        }
+
+        // Update profile display with user data
+        function updateProfileDisplay(user, userProfile) {
+            console.log('🔄 Updating profile display:', { user, userProfile });
+            
+            // Update name in hero section
+            const profileUserName = document.getElementById('profileUserName');
+            if (profileUserName) {
+                const displayName = userProfile?.name || user?.displayName || user?.email?.split('@')[0] || 'Uživatel';
+                profileUserName.textContent = displayName;
+                console.log('📝 Updated profile name:', displayName);
+            }
+            
+            // Update other profile elements if they exist
+            const profileName = document.querySelector('.profile-name');
+            if (profileName) {
+                const displayName = userProfile?.name || user?.displayName || user?.email?.split('@')[0] || 'Uživatel';
+                profileName.textContent = displayName;
+            }
+        }
+
+        // Update profile header with real data
+        function updateProfileHeader(user, userProfile) {
+            console.log('🔄 Updating profile header:', { user, userProfile });
+            
+            // Update name in hero section
+            const profileUserName = document.getElementById('profileUserName');
+            if (profileUserName) {
+                const displayName = userProfile?.name || user?.displayName || user?.email?.split('@')[0] || 'Uživatel';
+                profileUserName.textContent = displayName;
+                console.log('📝 Updated name:', displayName);
+            }
+
+            // Update role
+            const profileRole = document.querySelector('.profile-role');
+            if (profileRole) {
+                const role = userProfile?.businessName || userProfile?.role || 'Poskytovatel služeb';
+                profileRole.textContent = role;
+                console.log('📝 Updated role:', role);
+            }
+
+            // Update location
+            const profileLocation = document.querySelector('.profile-location span');
+            if (profileLocation) {
+                const location = userProfile?.city || userProfile?.location || 'Lokace není uvedena';
+                profileLocation.textContent = location;
+                console.log('📝 Updated location:', location);
+            }
+
+            // Update email in profile info
+            const profileEmail = document.querySelector('.profile-email');
+            if (profileEmail) {
+                profileEmail.textContent = user?.email || '';
+            }
+        }
+
+        // Update statistics with real data
+        function updateStatistics(userAds, userProfile) {
+            console.log('📊 Updating statistics:', { userAds, userProfile });
+            
+            // Active ads count
+            const activeAds = userAds ? userAds.filter(ad => ad.status === 'active').length : 0;
+            const activeAdsElement = document.querySelector('.stat-card:nth-child(1) .stat-number');
+            if (activeAdsElement) {
+                activeAdsElement.textContent = activeAds > 0 ? activeAds : '-';
+                console.log('📝 Updated active ads:', activeAds);
+            }
+
+            // Rating (if available)
+            const rating = userProfile?.rating || 0;
+            const totalReviews = userProfile?.totalReviews || 0;
+            const ratingElement = document.querySelector('.stat-card:nth-child(2) .stat-number');
+            if (ratingElement) {
+                if (totalReviews > 0) {
+                    ratingElement.textContent = rating.toFixed(1);
+                } else {
+                    ratingElement.textContent = '-';
+                }
+                console.log('📝 Updated rating:', rating, 'reviews:', totalReviews);
+            }
+
+            // Total views
+            const totalViews = userAds ? userAds.reduce((sum, ad) => sum + (ad.views || 0), 0) : 0;
+            const customersElement = document.querySelector('.stat-card:nth-child(3) .stat-number');
+            if (customersElement) {
+                customersElement.textContent = totalViews > 0 ? totalViews : '-';
+                console.log('📝 Updated views:', totalViews);
+            }
+
+            // Experience years (based on account creation or profile data)
+            let yearsExperience = 0;
+            if (userProfile?.yearsExperience) {
+                yearsExperience = userProfile.yearsExperience;
+            } else if (userProfile?.createdAt) {
+                const accountCreated = new Date(userProfile.createdAt);
+                yearsExperience = Math.floor((new Date() - accountCreated) / (1000 * 60 * 60 * 24 * 365));
+            }
+            
+            const experienceElement = document.querySelector('.stat-card:nth-child(4) .stat-number');
+            if (experienceElement) {
+                experienceElement.textContent = yearsExperience > 0 ? yearsExperience : '-';
+                console.log('📝 Updated experience:', yearsExperience);
+            }
+            
+            console.log('✅ Statistics updated');
+        }
+
+        // Update recent activities with real data
+        function updateRecentActivities(userAds) {
+            const activityList = document.querySelector('.activity-list');
+            if (!activityList) return;
+
+            // Sort ads by creation date
+            const recentAds = userAds
+                .sort((a, b) => new Date(b.createdAt?.toDate?.() || b.createdAt) - new Date(a.createdAt?.toDate?.() || a.createdAt))
+                .slice(0, 3);
+
+            if (recentAds.length === 0) {
+                activityList.innerHTML = `
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Zatím žádné aktivity</div>
+                            <div class="activity-description">Začněte vytvořením svého prvního inzerátu</div>
+                            <div class="activity-time">-</div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            activityList.innerHTML = recentAds.map(ad => {
+                const createdDate = new Date(ad.createdAt?.toDate?.() || ad.createdAt);
+                const timeAgo = getTimeAgo(createdDate);
+                
+                return `
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Nový inzerát vytvořen</div>
+                            <div class="activity-description">${ad.title}</div>
+                            <div class="activity-time">${timeAgo}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Helper function to get time ago
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+            const diffDays = Math.floor(diffHours / 24);
+
+            if (diffDays > 0) {
+                return `Před ${diffDays} dny`;
+            } else if (diffHours > 0) {
+                return `Před ${diffHours} hodinami`;
+            } else {
+                return 'Před chvílí';
+            }
+        }
+
+        // Load all user reviews (profile + ads)
+        async function loadAllUserReviews(userId) {
+            console.log('⭐ Loading all reviews for user:', userId);
+            try {
+                const container = document.getElementById('allReviewsContainer');
+                if (!container) return;
+
+                const { getDocs, collection, collectionGroup } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                
+                // Load profile reviews
+                const profileReviewsRef = collection(window.firebaseDb, 'users', userId, 'reviews');
+                const profileSnap = await getDocs(profileReviewsRef);
+                const profileReviews = profileSnap.docs.map(d => ({ 
+                    id: d.id, 
+                    ...d.data(),
+                    type: 'profile'
+                }));
+
+                // Load ad reviews using collectionGroup
+                const adReviewsGroup = collectionGroup(window.firebaseDb, 'reviews');
+                const adReviews = [];
+                const groupSnap = await getDocs(adReviewsGroup);
+                groupSnap.forEach(docSnap => {
+                    const parent = docSnap.ref.parent; // reviews collection
+                    const adDoc = parent?.parent; // adId document
+                    const inzeraty = adDoc?.parent; // 'inzeraty' collection
+                    const userDoc = inzeraty?.parent; // user uid document
+                    if (userDoc && userDoc.id === userId && inzeraty.id === 'inzeraty') {
+                        adReviews.push({ 
+                            id: docSnap.id, 
+                            ...docSnap.data(),
+                            type: 'ad',
+                            adId: adDoc.id
+                        });
+                    }
+                });
+
+                // Combine all reviews
+                const allReviews = [...profileReviews, ...adReviews];
+                console.log('📊 Found reviews:', { 
+                    profile: profileReviews.length, 
+                    ads: adReviews.length, 
+                    total: allReviews.length 
+                });
+
+                // Sort by date (newest first)
+                allReviews.sort((a, b) => {
+                    const dateA = new Date(a.updatedAt?.toDate?.() || a.updatedAt || 0);
+                    const dateB = new Date(b.updatedAt?.toDate?.() || b.updatedAt || 0);
+                    return dateB - dateA;
+                });
+
+                // Render reviews
+                renderAllReviews(allReviews, container);
+
+            } catch (error) {
+                console.error('❌ Error loading reviews:', error);
+                const container = document.getElementById('allReviewsContainer');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Nepodařilo se načíst recenze</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Render all reviews
+        function renderAllReviews(reviews, container) {
+            if (!reviews || reviews.length === 0) {
+                container.innerHTML = `
+                    <div class="no-reviews">
+                        <i class="fas fa-comment-slash"></i>
+                        <h4>Zatím žádné recenze</h4>
+                        <p>Jakmile získáte první recenzi, zobrazí se zde.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Calculate average rating
+            const avgRating = (reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / reviews.length).toFixed(1);
+            const totalReviews = reviews.length;
+
+            container.innerHTML = `
+                <div class="reviews-summary">
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">${avgRating}</span>
+                            <span class="stat-label">Průměrné hodnocení</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">${totalReviews}</span>
+                            <span class="stat-label">Celkem recenzí</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="reviews-list">
+                    ${reviews.map(review => `
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="review-stars">
+                                    ${'★'.repeat(review.rating || 0)}${'☆'.repeat(5 - (review.rating || 0))}
+                                </div>
+                                <div class="review-meta">
+                                    <span class="review-type">${review.type === 'profile' ? 'Profil' : 'Inzerát'}</span>
+                                    <span class="review-date">${formatReviewDate(review.updatedAt)}</span>
+                                </div>
+                            </div>
+                            <div class="review-content">
+                                <div class="review-author">
+                                    <i class="fas fa-user"></i>
+                                    <span>${review.fromUserEmail || review.fromUserId || 'Anonymní'}</span>
+                                </div>
+                                ${review.text ? `
+                                    <div class="review-text">
+                                        <p>${escapeHtml(review.text)}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Format review date
+        function formatReviewDate(date) {
+            if (!date) return 'Neznámé datum';
+            const reviewDate = date.toDate ? date.toDate() : new Date(date);
+            return reviewDate.toLocaleDateString('cs-CZ', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // Escape HTML
+        function escapeHtml(str) {
+            return (str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moje služby - Bulldogo.cz</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js';
+        
+        // Firebase konfigurace
+        const firebaseConfig = {
+            apiKey: "AIzaSyA1FEmsY458LLKQLGcUaOVXsYr3Ii55QeQ",
+            authDomain: "inzerio-inzerce.firebaseapp.com",
+            projectId: "inzerio-inzerce",
+            storageBucket: "inzerio-inzerce.firebasestorage.app",
+            messagingSenderId: "262039290071",
+            appId: "1:262039290071:web:30af0eb1c65cd75e307092",
+            measurementId: "G-7VD0ZE08M3"
+        };
+        
+        // Inicializace Firebase
+        const app = initializeApp(firebaseConfig);
+        const firebaseAuth = getAuth(app);
+        const firebaseDb = getFirestore(app);
+        const analytics = getAnalytics(app);
+        
+        // Export pro globální použití
+        window.firebaseApp = app;
+        window.firebaseAuth = firebaseAuth;
+        window.firebaseDb = firebaseDb;
+    </script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <!-- Logo Section -->
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">B</div>
+                <span class="logo-text">
+                    <span class="logo-bull">ULL</span>
+                    <span class="logo-dogo">DOGO</span>
+                </span>
+            </div>
+            <div class="header-buttons">
+            </div>
+        </div>
+
+        <!-- Navigation Section -->
+        <div class="navigation-section">
+            <h3 class="nav-section-title">NAVIGACE</h3>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        <i class="fas fa-home nav-icon"></i>
+                        <span class="nav-text">Domů</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="services.html" class="nav-link">
+                        <i class="fas fa-list-alt nav-icon"></i>
+                        <span class="nav-text">Služby</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="my-ads.html" class="nav-link">
+                        <i class="fas fa-user nav-icon"></i>
+                        <span class="nav-text">Mé inzeráty</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="index.html#about" class="nav-link">
+                        <i class="fas fa-info-circle nav-icon"></i>
+                        <span class="nav-text">O nás</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="index.html#contact" class="nav-link">
+                        <i class="fas fa-envelope nav-icon"></i>
+                        <span class="nav-text">Kontakt</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="chat.html" class="nav-link">
+                        <i class="fas fa-comment-alt nav-icon"></i>
+                        <span class="nav-text">Chat</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="top-ads.html" class="nav-link">
+                        <i class="fas fa-fire nav-icon"></i>
+                        <span class="nav-text">Topování</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="packages.html" class="nav-link">
+                        <i class="fas fa-box nav-icon"></i>
+                        <span class="nav-text">Balíčky</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Auth Buttons Section (shown when not logged in) -->
+        <div class="auth-section" id="authSection">
+            <button class="btn-login" onclick="showAuthModal('login')">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Přihlášení</span>
+            </button>
+            <button class="btn-register" onclick="showAuthModal('register')">
+                <i class="fas fa-user-plus"></i>
+                <span>Registrace</span>
+            </button>
+        </div>
+
+        <!-- User Profile Section (shown when logged in) -->
+        <div class="user-profile-section" id="userProfileSection" style="display: none;">
+            <button class="btn-profile" onclick="window.location.href='profile.html'">
+                <i class="fas fa-user-circle"></i>
+                <span>Profil</span>
+            </button>
+            <button class="btn-logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Odhlásit se</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Toggle Button (when collapsed) -->
+    <button class="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-content">
+        <!-- Profile Hero Section -->
+        <section class="services-hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        <i class="fas fa-list-alt"></i>
+                        Moje služby
+                    </h1>
+                    <p class="hero-subtitle">Správa vašich nabízených služeb</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Cards -->
+        <section class="profile-stats-section">
+            <div class="container">
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-ad"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">12</div>
+                            <div class="stat-label">Aktivní inzeráty</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">4.8</div>
+                            <div class="stat-label">Hodnocení</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">156</div>
+                            <div class="stat-label">Spokojených zákazníků</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">2</div>
+                            <div class="stat-label">Roky zkušeností</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-btn" onclick="window.location.href='profile.html'">Přehled</button>
+            <button class="tab-btn active">Moje služby</button>
+            <button class="tab-btn" onclick="window.location.href='profile-ratings.html'">Hodnocení</button>
+            <button class="tab-btn" onclick="window.location.href='profile-settings.html'">Nastavení</button>
+        </div>
+
+        <!-- Services Content -->
+        <div class="services-content">
+            <div class="services-header">
+                <h2 class="services-title">Moje služby</h2>
+                <button class="btn-add-service">
+                    <i class="fas fa-plus"></i>
+                    Přidat službu
+                </button>
+            </div>
+
+            <div class="services-grid">
+                <!-- Služby se načtou dynamicky z Firebase -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="auth.js"></script>
+    <script src="cities.js"></script>
+    <script src="click-spark.js"></script>
+    <script>
+        // Load user services from Firebase
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserServices();
+        });
+
+        async function loadUserServices() {
+            try {
+                // Wait for Firebase to be available
+                const checkFirebase = setInterval(() => {
+                    if (window.firebaseAuth && window.firebaseDb) {
+                        clearInterval(checkFirebase);
+                        loadServicesData();
+                    }
+                }, 100);
+            } catch (error) {
+                console.error('Chyba při načítání služeb:', error);
+            }
+        }
+
+        async function loadServicesData() {
+            try {
+                const currentUser = window.firebaseAuth.currentUser;
+                if (!currentUser) {
+                    console.log('Uživatel není přihlášen');
+                    return;
+                }
+
+                console.log('Načítám služby pro uživatele:', currentUser.uid);
+
+                // Load user ads from Firestore
+                const { getDocs, collection } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                const adsRef = collection(window.firebaseDb, 'users', currentUser.uid, 'inzeraty');
+                const adsSnapshot = await getDocs(adsRef);
+                
+                const userAds = [];
+                adsSnapshot.forEach((doc) => {
+                    userAds.push({ id: doc.id, ...doc.data() });
+                });
+
+                // Update services display
+                updateServicesDisplay(userAds);
+
+            } catch (error) {
+                console.error('Chyba při načítání dat služeb:', error);
+            }
+        }
+
+        function updateServicesDisplay(userAds) {
+            const servicesContainer = document.querySelector('.services-grid');
+            if (!servicesContainer) return;
+
+            if (userAds.length === 0) {
+                servicesContainer.innerHTML = `
+                    <div class="no-services">
+                        <i class="fas fa-plus-circle"></i>
+                        <h3>Zatím nemáte žádné služby</h3>
+                        <p>Začněte tím, že přidáte svou první službu!</p>
+                        <div class="no-services-actions">
+                            <a href="services.html" class="btn btn-primary">Přidat službu</a>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            servicesContainer.innerHTML = userAds.map(ad => createServiceCard(ad)).join('');
+        }
+
+        function createServiceCard(ad) {
+            const categoryNames = {
+                'technical': 'Technické služby',
+                'it': 'IT služby',
+                'design': 'Design a kreativita',
+                'education': 'Vzdělávání',
+                'home': 'Domácí služby',
+                'transport': 'Doprava a logistika'
+            };
+
+            const statusColors = {
+                'active': '#28a745',
+                'inactive': '#dc3545',
+                'paused': '#ffc107'
+            };
+
+            const statusTexts = {
+                'active': 'Aktivní',
+                'inactive': 'Neaktivní',
+                'paused': 'Pozastaveno'
+            };
+
+            return `
+                <div class="service-card">
+                    <div class="service-image">
+                        <i class="fas fa-${getCategoryIcon(ad.category)}"></i>
+                    </div>
+                    <div class="service-content">
+                        <h3 class="service-title">${ad.title}</h3>
+                        <p class="service-description">${ad.description}</p>
+                        <div class="service-meta">
+                            <span class="service-price">${ad.price || 'Cena na dotaz'}</span>
+                            <span class="service-rating">
+                                <i class="fas fa-star"></i>
+                                ${ad.rating || 'N/A'} (${ad.reviews || 0} hodnocení)
+                            </span>
+                        </div>
+                        <div class="service-status" style="background-color: ${statusColors[ad.status]}; color: white; padding: 0.2rem 0.5rem; border-radius: 10px; font-size: 0.8rem; margin: 0.5rem 0;">
+                            ${statusTexts[ad.status] || ad.status}
+                        </div>
+                        <div class="service-actions">
+                            <button class="btn-edit" onclick="editService('${ad.id}')">
+                                <i class="fas fa-edit"></i>
+                                Upravit
+                            </button>
+                            <button class="btn-deactivate" onclick="toggleServiceStatus('${ad.id}', '${ad.status}')">
+                                <i class="fas fa-${ad.status === 'active' ? 'pause' : 'play'}"></i>
+                                ${ad.status === 'active' ? 'Deaktivovat' : 'Aktivovat'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'technical': 'tools',
+                'it': 'laptop',
+                'design': 'paint-brush',
+                'education': 'graduation-cap',
+                'home': 'home',
+                'transport': 'car'
+            };
+            return icons[category] || 'briefcase';
+        }
+
+        // Service management functions
+        function editService(serviceId) {
+            console.log('Edit service:', serviceId);
+            // Redirect to edit page or open modal
+            window.location.href = `my-ads.html?edit=${serviceId}`;
+        }
+
+        async function toggleServiceStatus(serviceId, currentStatus) {
+            try {
+                const { updateDoc, doc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                
+                const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+                
+                await updateDoc(doc(window.firebaseDb, 'users', window.firebaseAuth.currentUser.uid, 'inzeraty', serviceId), {
+                    status: newStatus,
+                    updatedAt: new Date()
+                });
+                
+                showMessage(`Služba byla ${newStatus === 'active' ? 'aktivována' : 'deaktivována'}!`, 'success');
+                loadServicesData(); // Reload data
+                
+            } catch (error) {
+                console.error('Chyba při změně stavu služby:', error);
+                showMessage('Nepodařilo se změnit stav služby.', 'error');
+            }
+        }
+
+        function showMessage(message, type = 'info') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${type}`;
+            messageDiv.textContent = message;
+            
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+
+        // Export functions for global use
+        window.editService = editService;
+        window.toggleServiceStatus = toggleServiceStatus;
+    </script>
+</body>
+</html>
